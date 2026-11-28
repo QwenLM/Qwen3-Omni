@@ -63,8 +63,9 @@ def _launch_demo(args, model, processor):
             inputs = processor(text=text, audio=audios, return_tensors="pt", padding=True)
             inputs = inputs.to(model.device).to(model.dtype)
 
-            output_ids = model.generate(
+            output = model.generate(
                 **inputs,
+                return_audio=False,
                 thinker_return_dict_in_generate=True,
                 thinker_max_new_tokens=32768,
                 thinker_do_sample=True,
@@ -75,7 +76,7 @@ def _launch_demo(args, model, processor):
             )
 
             response = processor.batch_decode(
-                output_ids[:, inputs["input_ids"].shape[1]:],
+                output.sequences[:, inputs["input_ids"].shape[1]:],
                 skip_special_tokens=True,
                 clean_up_tokenization_spaces=False,
             )[0]
